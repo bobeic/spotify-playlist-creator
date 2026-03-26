@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import {
-  getTopTracksThisWeek,
-  getTopArtistsThisWeek,
+  getArtistLoyalty,
+  getDiscoveryRate,
+  getHeatmapData,
+  getLatestPlayHistoryUpdate,
+  getListeningMomentum,
+  getMiniWrapped,
   getNewTracksThisWeek,
-  getRecentlyPlayed
+  getRecentlyPlayed,
+  getTopArtistsThisWeek,
+  getTopTracksThisWeek,
 } from "@/lib/dashboard/queries";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -13,17 +21,41 @@ export async function GET() {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const [topTracks, topArtists, newTracks, recentPlays] = await Promise.all([
+  const [
+    topTracks,
+    topArtists,
+    recentPlays,
+    latestPlayHistoryUpdate,
+    listeningMomentum,
+    miniWrapped,
+    heatmapData,
+    discoveryRate,
+    artistLoyalty,
+    newTracks,
+  ] = await Promise.all([
     getTopTracksThisWeek(user.id),
     getTopArtistsThisWeek(user.id),
-    getNewTracksThisWeek(user.id),
     getRecentlyPlayed(user.id),
+    getLatestPlayHistoryUpdate(user.id),
+    getListeningMomentum(user.id),
+    getMiniWrapped(user.id),
+    getHeatmapData(user.id),
+    getDiscoveryRate(user.id),
+    getArtistLoyalty(user.id),
+    getNewTracksThisWeek(user.id),
   ]);
 
   return NextResponse.json({
     topTracks,
     topArtists,
-    newTracks,
     recentPlays,
+    latestPlayHistoryUpdate,
+    listeningMomentum,
+    miniWrapped,
+    heatmapData,
+    discoveryRate,
+    artistLoyalty,
+    newTracks,
+    serverRefreshedAt: new Date().toISOString(),
   });
 }
